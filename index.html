@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dominican Graduale — Rome · London · Salamanca</title>
+<style>
+  :root{--ink:#2a2420;--muted:#7a6e63;--rule:#e4dccf;--paper:#fbf8f2;--card:#fff;--red:#a8321f;--sel:#f3ebdc}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:15px/1.45 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--ink);background:var(--paper);display:flex;flex-direction:column}
+  header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid var(--rule)}
+  header h1{font-size:17px;font-weight:600;margin:0 10px 0 0}
+  input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--rule);border-radius:6px;background:#fff;flex:1;min-width:220px;max-width:420px}
+  select{font:inherit;padding:5px 8px;border:1px solid var(--rule);border-radius:6px;background:#fff}
+  .seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+  .seg button{font:inherit;font-size:13.5px;border:0;background:#fff;padding:5px 11px;cursor:pointer;color:var(--ink)}
+  .seg button+button{border-left:1px solid var(--rule)}
+  .seg button.on{background:var(--ink);color:#fff}
+  #count{color:var(--muted);font-size:13px;margin-left:auto}
+  .wrap{display:flex;flex:1;min-height:0}
+  nav{width:310px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--rule)}
+  nav .tabs{padding:8px 10px;border-bottom:1px solid var(--rule)}
+  #navlist{overflow-y:auto;flex:1;padding:4px 0 40px}
+  #navlist .fh{font-size:12px;font-variant:small-caps;letter-spacing:.04em;color:var(--muted);padding:9px 14px 2px;cursor:pointer}
+  #navlist .fh:hover{color:var(--red)}
+  #navlist a{display:flex;gap:8px;align-items:baseline;padding:2px 14px 2px 22px;color:var(--ink);text-decoration:none;line-height:1.3}
+  #navlist a:hover{background:var(--sel)}
+  #navlist a.cur{background:var(--sel);box-shadow:inset 3px 0 var(--red)}
+  #navlist a .gn{flex:none;width:26px;color:var(--red);font-size:11.5px;font-variant:small-caps}
+  #navlist a .ic{font-style:italic}
+  #navlist a .ft{display:block;font-size:11.5px;color:var(--muted);font-style:normal}
+  #navlist .letter{position:sticky;top:0;background:var(--paper);font-weight:600;padding:6px 14px 2px;color:var(--red);border-bottom:1px solid var(--rule)}
+  .hide{display:none!important}
+  main{flex:1;overflow-y:auto;padding:4px 22px 60px}
+  section.feast{margin-top:18px}
+  section.feast>h2{font-size:14px;font-weight:600;font-variant:small-caps;letter-spacing:.04em;color:var(--muted);margin:0 0 6px;padding:5px 0;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--paper);z-index:2}
+  .chant{background:var(--card);border:1px solid var(--rule);border-radius:8px;margin:0 0 14px;padding:9px 12px 12px;scroll-margin-top:40px}
+  .chant .hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .chant .inc{font-size:22px;font-style:italic;font-weight:600;line-height:1.2}
+  .chant .g{color:var(--red);font-variant:small-caps;letter-spacing:.03em;font-size:15px}
+  .chant .fol{margin-left:auto;color:var(--muted);font-size:12px;font-family:ui-sans-serif,system-ui,sans-serif}
+  .chant .hd a.perma{color:var(--muted);text-decoration:none;opacity:0}
+  .chant:hover .hd a.perma{opacity:1}
+  .imgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+  .src .lab{font:600 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.04em;color:var(--muted);margin:0 0 4px}
+  .src .lab b{color:var(--ink);text-transform:uppercase;letter-spacing:.08em}
+  .src img{display:block;width:100%;height:auto;border-radius:3px;background:#efe8dc;cursor:zoom-in}
+  .src img+img{margin-top:6px}
+  .src.none{border:1px dashed var(--rule);border-radius:4px;min-height:60px}
+  body.one .imgs{grid-template-columns:1fr;max-width:820px}
+  body.oR .src:not(.R),body.oL .src:not(.L),body.oS .src:not(.S){display:none}
+  #lb{position:fixed;inset:0;background:rgba(20,16,12,.92);z-index:20;display:none;overflow:auto;text-align:center;padding:30px}
+  #lb.on{display:block}
+  #lb img{max-width:100%;height:auto;background:#fff}
+  #lb .bar{position:fixed;top:10px;right:16px;display:flex;gap:10px}
+  #lb .bar a,#lb .bar button{font:13px ui-sans-serif,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:5px;padding:6px 10px;text-decoration:none;cursor:pointer}
+  @media (max-width:1000px){nav{display:none}.imgs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dominican Graduale</h1>
+  <input id="q" type="search" placeholder="Search incipit, feast, genre, folio" autocomplete="off">
+  <select id="genre"><option value="">All genres</option></select>
+  <div class="seg" id="srcSeg"><button data-v="all" class="on">All three</button><button data-v="R">Rome</button><button data-v="L">London</button><button data-v="S">Salamanca</button></div>
+  <div id="count"></div>
+</header>
+<div class="wrap">
+  <nav>
+    <div class="tabs"><div class="seg" id="navSeg"><button data-v="feast" class="on">By feast</button><button data-v="az">Incipits A–Z</button></div></div>
+    <div id="navlist"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="lb"><div class="bar"><a id="lbFull" target="_blank" rel="noopener">Open image</a><button id="lbClose">Close</button></div><img id="lbImg" alt=""></div>
+<script src="data.js"></script>
+<script>
+(function(){
+  const D=window.CHANTS, main=document.getElementById('main'), navlist=document.getElementById('navlist');
+  const SRC={R:['Rome','Rome'],L:['London','London'],S:['Salamanca','Salamanca']};
+  const GA={Introit:'In',Gradual:'Gr',Alleluia:'All',Tract:'Tr',Offertory:'Of',Communion:'Co',Sequence:'Seq','Gloria Patri':'GP',Antiphon:'Ant',Verse:'V',Hymn:'Hy',Improperia:'Imp',Litany:'Lit',Kyrie:'Ky',Gloria:'Gl',Sanctus:'Sa','Agnus Dei':'Ag','Ite missa est':'Ite',Benedicamus:'Bd',Credo:'Cr',Requiescant:'Req','Laus tibi':'Laus'};
+  const pad=n=>String(n).padStart(4,'0');
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const feasts=[];
+  D.forEach((c,i)=>{c.id=i+1;if(!feasts.length||feasts[feasts.length-1].name!==c.feast)feasts.push({name:c.feast,items:[]});feasts[feasts.length-1].items.push(c);c.fi=feasts.length-1;});
+  const gsel=document.getElementById('genre');
+  [...new Set(D.map(c=>c.g))].forEach(g=>{const o=document.createElement('option');o.value=o.textContent=g;gsel.appendChild(o);});
+  function block(k,c){
+    if(!c[k].length) return `<div class="src ${k} none"></div>`;
+    return `<div class="src ${k}"><div class="lab"><b>${SRC[k][0]}</b> · ${esc(c[k].map(x=>x[1]).join(', '))}</div>`+
+      c[k].map(x=>`<img loading="lazy" decoding="async" src="img/${k}/${k}${pad(x[0])}.jpg" width="${x[2]}" height="${x[3]}" alt="${SRC[k][0]} ${esc(x[1])}, ${esc(c.inc)}">`).join('')+`</div>`;
+  }
+  let h='';
+  feasts.forEach((f,fi)=>{
+    h+=`<section class="feast" id="f${fi+1}"><h2>${esc(f.name)}</h2>`;
+    f.items.forEach(c=>{
+      const fol=['R','L','S'].filter(k=>c[k].length).map(k=>k+' '+c[k].map(x=>x[1]).join(',')).join(' · ');
+      c.search=(c.inc+' '+f.name+' '+c.g+' '+fol).toLowerCase();
+      h+=`<div class="chant" id="c${c.id}"><div class="hd"><span class="inc">${esc(c.inc)}</span><span class="g">${esc(c.g)}</span><a class="perma" href="#c${c.id}">#</a><span class="fol">${esc(fol)}</span></div><div class="imgs">${block('R',c)}${block('L',c)}${block('S',c)}</div></div>`;
+    });
+    h+='</section>';
+  });
+  main.innerHTML=h;
+  // nav
+  let navMode='feast';
+  function buildNav(){
+    let n='';
+    if(navMode==='feast'){
+      feasts.forEach((f,fi)=>{
+        n+=`<div class="fh" data-f="${fi}">${esc(f.name)}</div>`;
+        f.items.forEach(c=>{n+=`<a href="#c${c.id}" data-id="${c.id}"><span class="gn">${GA[c.g]||esc(c.g)}</span><span class="ic">${esc(c.inc)}</span></a>`;});
+      });
+    } else {
+      const arr=D.slice().sort((a,b)=>a.inc.localeCompare(b.inc)||a.id-b.id); let L='';
+      arr.forEach(c=>{const l=c.inc[0].toUpperCase(); if(l!==L){L=l;n+=`<div class="letter">${l}</div>`;}
+        n+=`<a href="#c${c.id}" data-id="${c.id}"><span class="gn">${GA[c.g]||esc(c.g)}</span><span class="ic">${esc(c.inc)}<span class="ft">${esc(c.feast)}</span></span></a>`;});
+    }
+    navlist.innerHTML=n; apply();
+  }
+  navlist.addEventListener('click',e=>{const fh=e.target.closest('.fh'); if(fh){document.getElementById('f'+(+fh.dataset.f+1)).scrollIntoView();}});
+  document.getElementById('navSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;navMode=b.dataset.v;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));buildNav();});
+  // filtering
+  const q=document.getElementById('q'),count=document.getElementById('count'); let src='all';
+  function apply(){
+    const t=q.value.toLowerCase().split(/\s+/).filter(Boolean),g=gsel.value; let n=0; const vis=new Set();
+    feasts.forEach((f,fi)=>{let any=0;
+      f.items.forEach(c=>{let ok=(!g||c.g===g)&&t.every(w=>c.search.includes(w))&&(src==='all'||c[src].length);
+        document.getElementById('c'+c.id).classList.toggle('hide',!ok); if(ok){any++;n++;vis.add(c.id);}});
+      document.getElementById('f'+(fi+1)).classList.toggle('hide',!any);});
+    navlist.querySelectorAll('a').forEach(a=>a.classList.toggle('hide',!vis.has(+a.dataset.id)));
+    navlist.querySelectorAll('.fh').forEach(fh=>fh.classList.toggle('hide',!feasts[+fh.dataset.f].items.some(c=>vis.has(c.id))));
+    navlist.querySelectorAll('.letter').forEach(l=>{let s=l.nextElementSibling,any=false;while(s&&!s.classList.contains('letter')){if(!s.classList.contains('hide'))any=true;s=s.nextElementSibling;}l.classList.toggle('hide',!any);});
+    count.textContent=n+' / '+D.length;
+  }
+  let tm; q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,120);});
+  gsel.addEventListener('change',apply);
+  document.getElementById('srcSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;src=b.dataset.v;
+    [...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));
+    document.body.classList.toggle('one',src!=='all');['R','L','S'].forEach(k=>document.body.classList.toggle('o'+k,src===k));apply();});
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();q.select();} if(e.key==='Escape')closeLb();});
+  // current chant highlight
+  const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const id=en.target.id.slice(1);
+    navlist.querySelectorAll('a.cur').forEach(a=>a.classList.remove('cur'));
+    const a=navlist.querySelector(`a[data-id="${id}"]`); if(a){a.classList.add('cur');const r=a.getBoundingClientRect(),nr=navlist.getBoundingClientRect();if(r.top<nr.top||r.bottom>nr.bottom)a.scrollIntoView({block:'center'});}}});},{root:main,rootMargin:'0px 0px -80% 0px'});
+  D.forEach(c=>io.observe(document.getElementById('c'+c.id)));
+  // lightbox
+  const lb=document.getElementById('lb'),li=document.getElementById('lbImg'),lf=document.getElementById('lbFull');
+  main.addEventListener('click',e=>{const im=e.target.closest('.src img');if(!im)return;li.src=im.src;lf.href=im.src;lb.classList.add('on');lb.scrollTop=0;});
+  function closeLb(){lb.classList.remove('on');li.removeAttribute('src');}
+  document.getElementById('lbClose').onclick=closeLb; lb.addEventListener('click',e=>{if(e.target===lb)closeLb();});
+  buildNav();
+  if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView();}
+})();
+</script>
+</body>
+</html>
